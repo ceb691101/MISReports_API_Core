@@ -46,12 +46,13 @@ namespace MISReports_Api.DAL.FIFO
                     SUM(f.COUNTED_QTY) AS QTY_ON_HAND,
                     SUM(f.UNIT_PRICE * f.COUNTED_QTY) AS StockBook,
                     f.REASON,
-                                        (SELECT dept_nm FROM gldeptm WHERE dept_id = :dept_id) AS cct_name
+                    (SELECT dept_nm FROM gldeptm WHERE dept_id = SUBSTR(f.doc_no, 0, 6)) AS cct_name
                 FROM fifo_phv f, inmatm m
                 WHERE TRIM(f.mat_cd) = TRIM(m.mat_cd)
+                  AND (f.MOVING_STATUS = 3 OR f.GRADE_CD IN ('OB', 'OBS'))
+                  AND f.dept_id = SUBSTR(f.doc_no, 0, 6)
                   AND f.status = :rep_year
-                                    AND TRIM(f.dept_id) = :dept_id
-                                    AND TRIM(f.wrh_cd) = :wrh_cd
+                  AND TRIM(f.wrh_cd) = TRIM(:wrh_cd)
                 GROUP BY
                     f.doc_no,
                     f.MAT_CD,
@@ -67,9 +68,9 @@ namespace MISReports_Api.DAL.FIFO
             using (var cmd = new OracleCommand(sql, conn))
             {
                 cmd.BindByName = true;
-                cmd.Parameters.Add("dept_id", OracleDbType.Varchar2).Value = deptId.Trim();
+                // deptId is no longer used by the query: the department comes from SUBSTR(doc_no, 0, 6).
                 cmd.Parameters.Add("wrh_cd", OracleDbType.Varchar2).Value = warehouseCode.Trim();
-                cmd.Parameters.Add("rep_Year", OracleDbType.Int32).Value = repYear;
+                cmd.Parameters.Add("rep_year", OracleDbType.Int32).Value = repYear;
 
                 await conn.OpenAsync();
 
