@@ -46,13 +46,13 @@ namespace MISReports_Api.DAL.FIFO
                     SUM(CASE WHEN f.damage_count > 0 THEN f.damage_count ELSE f.COUNTED_QTY END) AS QTY_ON_HAND,
                     SUM(f.UNIT_PRICE * (CASE WHEN f.damage_count > 0 THEN f.damage_count ELSE f.COUNTED_QTY END)) AS StockBook,
                     f.REASON,
-                    (SELECT dept_nm FROM gldeptm WHERE dept_id = :dept_id) AS cct_name
+                    (SELECT dept_nm FROM gldeptm WHERE dept_id = SUBSTR(f.doc_no, 0, 6)) AS cct_name
                 FROM fifo_phv f, inmatm m
                 WHERE TRIM(f.mat_cd) = TRIM(m.mat_cd)
                   AND (f.damage_count > 0 OR TRIM(f.GRADE_CD) = 'DAM' OR TRIM(f.GRADE_CD) = 'DMG')
-                  AND TRIM(f.dept_id) = :dept_id
+                  AND f.dept_id = SUBSTR(f.doc_no, 0, 6)
                   AND f.status = :rep_year
-                  AND TRIM(f.wrh_cd) = :wrh_cd
+                  AND TRIM(f.wrh_cd) = TRIM(:wrh_cd)
                 GROUP BY
                     f.doc_no,
                     f.MAT_CD,
@@ -69,7 +69,7 @@ namespace MISReports_Api.DAL.FIFO
             using (var cmd = new OracleCommand(sql, conn))
             {
                 cmd.BindByName = true;
-                cmd.Parameters.Add("dept_id", OracleDbType.Varchar2).Value = deptId.Trim();
+                // deptId is no longer used by the query: the department comes from SUBSTR(doc_no, 0, 6).
                 cmd.Parameters.Add("rep_year", OracleDbType.Int32).Value = repYear;
                 cmd.Parameters.Add("wrh_cd", OracleDbType.Varchar2).Value = warehouseCode.Trim();
 
