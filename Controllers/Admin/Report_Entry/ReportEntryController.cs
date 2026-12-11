@@ -356,16 +356,17 @@ namespace MISReports_Api.Controllers
             {
                 string baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
-                string frontendSampleDir = Path.GetFullPath(Path.Combine(baseDir, "..", "CEBReport-Frontend-main", "src", "assets", "SampleReports"));
-                string frontendAssetsDir = Path.GetFullPath(Path.Combine(baseDir, "..", "CEBReport-Frontend-main", "src", "assets"));
-
-                if (Directory.Exists(frontendAssetsDir) || Directory.Exists(frontendSampleDir))
+                // The app runs from bin/<config>/<tfm>/<rid> in development, so search every
+                // parent folder for the frontend project instead of assuming it is one level up.
+                for (DirectoryInfo dir = new DirectoryInfo(baseDir); dir != null; dir = dir.Parent)
                 {
-                    if (!Directory.Exists(frontendSampleDir))
+                    string frontendAssetsDir = Path.Combine(dir.FullName, "CEBReport-Frontend-main", "src", "assets");
+                    if (Directory.Exists(frontendAssetsDir))
                     {
+                        string frontendSampleDir = Path.Combine(frontendAssetsDir, "SampleReports");
                         Directory.CreateDirectory(frontendSampleDir);
+                        return frontendSampleDir;
                     }
-                    return frontendSampleDir;
                 }
 
                 string appSampleDir = Path.GetFullPath(Path.Combine(baseDir, "src", "assets", "SampleReports"));
