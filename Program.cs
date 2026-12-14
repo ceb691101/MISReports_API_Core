@@ -1,6 +1,6 @@
-// MIS Reports API on .NET 10 (migrated from ASP.NET Web API 2 / .NET Framework 4.7.2).
+// MIS Reports API on .NET 9 (migrated from ASP.NET Web API 2 / .NET Framework 4.7.2, the MISReports_Api_new repo).
 // Behaviour is kept identical to the old API: same routes (under /misapi), same JSON
-// (Newtonsoft, PascalCase), same error shapes. See MIGRATION.md.
+// (Newtonsoft, PascalCase), same error shapes. The Compat folder holds the shims that make this work.
 using System;
 using System.Linq;
 using System.Threading.RateLimiting;
