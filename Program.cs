@@ -3,6 +3,7 @@
 // (Newtonsoft, PascalCase), same error shapes. See MIGRATION.md.
 using System;
 using System.Linq;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MISReports_Api;
 using MISReports_Api.Compat;
+using MISReports_Api.Services.Auth;
 using Newtonsoft.Json;
 using NLog.Extensions.Logging;
 
@@ -63,6 +65,19 @@ builder.Services.AddControllers(o =>
 
 builder.Services.AddOpenApi();
 
+// Login: the API checks HR/AD passwords itself and issues a signed session cookie (see AuthController).
+builder.Services.Configure<AuthSettings>(builder.Configuration.GetSection("Auth"));
+builder.Services.AddSingleton<AuthTokenService>();
+builder.Services.AddHttpClient<LoginService>(c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddRateLimiter(o =>
+{
+    // At most 20 login attempts a minute per client address (nginx passes it in X-Real-IP).
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(AuthSessionMiddleware.LoginRateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Request.Headers["X-Real-IP"].FirstOrDefault() ?? http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 var app = builder.Build();
 
 // The API was hosted at /misapi on IIS; keep the same public paths.
@@ -83,6 +98,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 // Routing runs after the path base and the error handler (so routing errors get the same JSON response).
 app.UseRouting();
 app.UseMiddleware<GatewayKeyMiddleware>();
+app.UseMiddleware<AuthSessionMiddleware>();
+app.UseRateLimiter();
 app.MapGet("/", () => Results.Content($$"""
     <!DOCTYPE html>
     <html lang="en">
