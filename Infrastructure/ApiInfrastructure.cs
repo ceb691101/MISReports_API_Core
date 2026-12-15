@@ -76,6 +76,8 @@ namespace MISReports_Api
     public sealed class GatewayKeyMiddleware
     {
         public const string UserItemKey = "MIS_GatewayUser";
+        /// <summary>Set (true) when the request carried a valid gateway key; the login check trusts such calls.</summary>
+        public const string FromGatewayItemKey = "MIS_FromGateway";
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         private readonly RequestDelegate _next;
         private readonly string _mode;
@@ -112,6 +114,7 @@ namespace MISReports_Api
                                && values.Any(v => CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(v ?? ""), _key));
             if (fromGateway)
             {
+                context.Items[FromGatewayItemKey] = true;
                 string? user = context.Request.Headers["X-MIS-User"];
                 if (!string.IsNullOrEmpty(user)) context.Items[UserItemKey] = user;
             }

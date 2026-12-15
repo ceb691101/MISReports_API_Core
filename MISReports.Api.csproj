@@ -28,6 +28,7 @@
   <!-- NuGet dependencies -->
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.23" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="NLog" Version="6.0.3" />
     <PackageReference Include="NLog.Extensions.Logging" Version="6.0.3" />
@@ -41,16 +42,10 @@
   <ItemGroup Condition="'$(InformixDriver)' == 'Db2'">
 
     <!-- Linux x64 -->
-    <PackageReference
-      Include="Net.IBM.Data.Db2-lnx"
-      Version="9.0.0.400"
-      Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+    <PackageReference Include="Net.IBM.Data.Db2-lnx" Version="9.0.0.400" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
 
     <!-- Windows development -->
-    <PackageReference
-      Include="Net.IBM.Data.Db2"
-      Version="9.0.0.400"
-      Condition="'$(RuntimeIdentifier)' == 'win-x86' Or '$(RuntimeIdentifier)' == 'win-x64' Or ($([MSBuild]::IsOSPlatform('Windows')) And '$(RuntimeIdentifier)' == '')" />
+    <PackageReference Include="Net.IBM.Data.Db2" Version="9.0.0.400" Condition="'$(RuntimeIdentifier)' == 'win-x86' Or '$(RuntimeIdentifier)' == 'win-x64' Or ($([MSBuild]::IsOSPlatform('Windows')) And '$(RuntimeIdentifier)' == '')" />
 
   </ItemGroup>
 
@@ -61,12 +56,9 @@
 
   <!-- Configuration and content files -->
   <ItemGroup>
-    <None Update="NLog.config"
-          CopyToOutputDirectory="PreserveNewest" />
+    <None Update="NLog.config" CopyToOutputDirectory="PreserveNewest" />
 
-    <Content Update="secrets\**"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="Never" />
+    <Content Update="secrets\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>
