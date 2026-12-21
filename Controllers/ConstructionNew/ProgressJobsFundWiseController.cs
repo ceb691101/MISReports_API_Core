@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using MISReports_Api.DAL.JobProgress;
+using MISReports_Api.DAL.ConstructionNew;
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
 
-namespace MISReports_Api.Controllers.JobProgress
+namespace MISReports_Api.Controllers.ConstructionNew
 {
     // Job Progress Reports \ Progress Jobs Fund Wise
     // GET api/progressjobsfundwise?costctr=600.42&fromNo=1&toNo=100

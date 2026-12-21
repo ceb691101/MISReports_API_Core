@@ -1,5 +1,5 @@
 using MISReports_Api.Compat;
-using MISReports_Api.Models.JobProgress;
+using MISReports_Api.Models.ConstructionNew;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 using System;
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 
-namespace MISReports_Api.DAL.JobProgress
+namespace MISReports_Api.DAL.ConstructionNew
 {
     public class ProgressJobsFundWiseDAL
     {
